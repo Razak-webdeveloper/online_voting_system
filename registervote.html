@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Online Voting System – Register</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0a1628; --deep: #0d1f3c; --blue: #1a3a6e;
+    --accent: #e8a020; --gold: #f5c842;
+    --white: #ffffff; --light: #e8edf5;
+    --glass: rgba(255,255,255,0.06);
+    --glass-border: rgba(255,255,255,0.13);
+    --error: #ff4d6d; --success: #2ec4b6;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--navy); min-height: 100vh;
+    display: flex; flex-direction: column;
+  }
+  .bg-canvas {
+    position: fixed; inset: 0; z-index: 0;
+    background: radial-gradient(ellipse at 80% 30%, #1a3a6e44 0%, transparent 55%),
+                radial-gradient(ellipse at 10% 80%, #e8a02018 0%, transparent 50%),
+                linear-gradient(180deg, #0a1628, #0d1f3c);
+  }
+  header {
+    position: relative; z-index: 10;
+    display: flex; align-items: center; gap: 14px;
+    padding: 18px 40px;
+    border-bottom: 1px solid var(--glass-border);
+    background: rgba(10,22,40,0.7);
+    backdrop-filter: blur(12px);
+  }
+  .logo-icon {
+    width: 46px; height: 46px;
+    background: linear-gradient(135deg, var(--accent), var(--gold));
+    border-radius: 12px; display: flex; align-items: center;
+    justify-content: center; font-size: 22px;
+    box-shadow: 0 4px 20px rgba(232,160,32,0.4);
+  }
+  .brand-text h1 { font-family: 'Playfair Display', serif; font-size: 1.15rem; color: var(--white); }
+  .brand-text p { font-size: 0.72rem; color: rgba(255,255,255,0.4); letter-spacing: 2px; text-transform: uppercase; }
+
+  main { position: relative; z-index: 10; flex: 1; padding: 40px 20px; }
+  .reg-wrapper { max-width: 900px; margin: 0 auto; }
+  .reg-header { text-align: center; margin-bottom: 36px; animation: fadein 0.5s both; }
+  .reg-header h2 { font-family: 'Playfair Display', serif; font-size: 2.2rem; color: var(--white); }
+  .reg-header h2 span { color: var(--gold); }
+  .reg-header p { color: rgba(255,255,255,0.45); margin-top: 8px; font-size: 0.9rem; }
+  @keyframes fadein { from { opacity:0; transform: translateY(16px); } to { opacity:1; transform: none; } }
+
+  .reg-card {
+    display: grid; grid-template-columns: 280px 1fr; gap: 0;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 24px;
+    backdrop-filter: blur(20px);
+    overflow: hidden;
+    box-shadow: 0 30px 60px rgba(0,0,0,0.4);
+    animation: fadein 0.6s 0.1s both;
+  }
+  .side-panel {
+    background: linear-gradient(170deg, #1a3a6e 0%, #0a1628 100%);
+    padding: 40px 30px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; position: relative; overflow: hidden;
+  }
+  .side-panel::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(circle at 50% 40%, rgba(232,160,32,0.12), transparent 60%);
+  }
+  .side-illo { font-size: 90px; margin-bottom: 24px; animation: float 4s ease-in-out infinite; position: relative; z-index: 1; }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+  .side-panel h3 { font-family: 'Playfair Display', serif; color: var(--white); font-size: 1.3rem; margin-bottom: 10px; position: relative; z-index: 1; }
+  .side-panel p { color: rgba(255,255,255,0.45); font-size: 0.82rem; line-height: 1.7; position: relative; z-index: 1; }
+  .steps { margin-top: 28px; text-align: left; position: relative; z-index: 1; width: 100%; }
+  .step-item { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 14px; }
+  .step-num {
+    width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0; margin-top: 2px;
+    background: linear-gradient(135deg, var(--accent), var(--gold));
+    color: var(--navy); font-size: 0.7rem; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .step-item p { color: rgba(255,255,255,0.55); font-size: 0.78rem; }
+
+  .form-section { padding: 40px 44px; overflow-y: auto; }
+  .section-title {
+    font-size: 0.7rem; font-weight: 600; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--accent);
+    margin-bottom: 16px; margin-top: 28px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .section-title::after { content: ''; flex: 1; height: 1px; background: var(--glass-border); }
+  .section-title:first-of-type { margin-top: 0; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .field { margin-bottom: 0; }
+  .field.full { grid-column: 1/-1; }
+  .field label {
+    display: block; font-size: 0.75rem; font-weight: 500;
+    color: rgba(255,255,255,0.55); letter-spacing: 0.8px;
+    text-transform: uppercase; margin-bottom: 7px;
+  }
+  .field .required { color: var(--accent); margin-left: 2px; }
+  .input-wrap { position: relative; }
+  .input-wrap .icon {
+    position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+    font-size: 14px; opacity: 0.45; pointer-events: none;
+  }
+  .input-wrap input,
+  .input-wrap select,
+  .input-wrap textarea {
+    width: 100%; padding: 12px 14px 12px 42px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--glass-border);
+    border-radius: 10px;
+    color: var(--white); font-family: 'DM Sans', sans-serif; font-size: 0.9rem;
+    outline: none; transition: all 0.25s;
+    appearance: none;
+  }
+  .input-wrap select { cursor: pointer; }
+  .input-wrap textarea { resize: vertical; min-height: 70px; padding-top: 12px; }
+  .input-wrap input::placeholder,
+  .input-wrap textarea::placeholder { color: rgba(255,255,255,0.2); }
+  .input-wrap input:focus,
+  .input-wrap select:focus,
+  .input-wrap textarea:focus {
+    border-color: var(--accent);
+    background: rgba(232,160,32,0.07);
+    box-shadow: 0 0 0 3px rgba(232,160,32,0.1);
+  }
+  .input-wrap input.err { border-color: var(--error); background: rgba(255,77,109,0.07); }
+  .err-msg { font-size: 0.73rem; color: #ff7090; margin-top: 5px; display: none; }
+  .err-msg.show { display: block; }
+  .toggle-pw {
+    position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+    background: none; border: none; cursor: pointer; font-size: 14px;
+    opacity: 0.4; transition: opacity 0.2s; color: white;
+  }
+  .toggle-pw:hover { opacity: 0.9; }
+
+  .strength-bar { display: flex; gap: 4px; margin-top: 6px; }
+  .s-seg { flex: 1; height: 3px; border-radius: 2px; background: rgba(255,255,255,0.1); transition: background 0.3s; }
+  .s-seg.weak { background: var(--error); }
+  .s-seg.ok { background: var(--accent); }
+  .s-seg.strong { background: var(--success); }
+
+  #success-banner {
+    display: none;
+    background: rgba(46,196,182,0.12); border: 1px solid rgba(46,196,182,0.3);
+    color: var(--success); border-radius: 12px; padding: 14px 18px;
+    margin-bottom: 20px; font-size: 0.9rem; text-align: center;
+  }
+
+  .btn-register {
+    width: 100%; padding: 15px; margin-top: 28px;
+    background: linear-gradient(135deg, var(--accent), var(--gold));
+    border: none; border-radius: 12px;
+    font-family: 'DM Sans', sans-serif; font-size: 1rem; font-weight: 600;
+    color: var(--navy); cursor: pointer; letter-spacing: 0.5px;
+    transition: all 0.3s; box-shadow: 0 8px 24px rgba(232,160,32,0.3);
+    position: relative; overflow: hidden;
+  }
+  .btn-register::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transform: translateX(-100%); transition: 0.4s;
+  }
+  .btn-register:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(232,160,32,0.4); }
+  .btn-register:hover::after { transform: translateX(100%); }
+
+  .login-link { text-align: center; margin-top: 18px; font-size: 0.85rem; color: rgba(255,255,255,0.4); }
+  .login-link a { color: var(--accent); text-decoration: none; font-weight: 500; }
+  .login-link a:hover { text-decoration: underline; }
+
+  footer {
+    position: relative; z-index: 10;
+    text-align: center; padding: 16px;
+    border-top: 1px solid var(--glass-border);
+    background: rgba(10,22,40,0.5);
+  }
+  footer p { font-size: 0.75rem; color: rgba(255,255,255,0.3); }
+  footer a { color: rgba(255,255,255,0.4); text-decoration: none; margin: 0 8px; }
+  footer a:hover { color: var(--accent); }
+
+  @media (max-width: 720px) {
+    .reg-card { grid-template-columns: 1fr; }
+    .side-panel { display: none; }
+    .form-section { padding: 28px 22px; }
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="bg-canvas"></div>
+
+<header>
+  <div class="logo-icon">🗳️</div>
+  <div class="brand-text">
+    <h1>Online Voting System</h1>
+    <p>Election Commission of India</p>
+  </div>
+</header>
+
+<main>
+  <div class="reg-wrapper">
+    <div class="reg-header">
+      <h2>Voter <span>Registration</span></h2>
+      <p>Register once and participate in every election digitally</p>
+    </div>
+    <div class="reg-card">
+      <!-- Side Panel -->
+      <div class="side-panel">
+        <div class="side-illo">📋</div>
+        <h3>Join the Democracy</h3>
+        <p>Complete your voter registration to exercise your constitutional right.</p>
+        <div class="steps">
+          <div class="step-item"><div class="step-num">1</div><p>Fill personal information</p></div>
+          <div class="step-item"><div class="step-num">2</div><p>Enter your Voter & Aadhaar ID</p></div>
+          <div class="step-item"><div class="step-num">3</div><p>Set a secure password</p></div>
+          <div class="step-item"><div class="step-num">4</div><p>Login & cast your vote</p></div>
+        </div>
+      </div>
+
+      <!-- Form -->
+      <div class="form-section">
+        <div id="success-banner">✅ Registration Successful! Redirecting to login...</div>
+
+        <div class="section-title">Personal Information</div>
+        <div class="grid-2">
+          <div class="field full">
+            <label>Full Name <span class="required">*</span></label>
+            <div class="input-wrap">
+              <span class="icon">👤</span>
+              <input type="text" id="fullname" placeholder="Enter your full legal name">
+            </div>
+            <div class="err-msg" id="err-fullname">Please enter your full name.</div>
+          </div>
+          <div class="field">
+            <label>Email Address <span class="required">*</span></label>
+            <div class="input-wrap">
+              <span class="icon">📧</span>
+              <input type="email" id="email" placeholder="you@example.com">
+            </div>
+            <div class="err-msg" id="err-email">Enter a valid email address.</div>
+          </div>
+          <div class="field">
+            <label>Mobile Number <span class="required">*</span></label>
+            <div class="input-wrap">
+              <span class="icon">📱</span>
+              <input type="tel" id="mobile" placeholder="10-digit mobile number" maxlength="10">
+            </div>
+            <div class="err-msg" id="err-mobile">Enter a valid 10-digit mobile number.</div>
+          </div>
+          <div class="field">
+            <label>Date of Birth <span class="required">*</span></label>
+            <div class="input-wrap">
+              <span class="icon">📅</span>
+              <input type="date" id="dob">
+            </div>
+            <div class="err-msg" id="err-dob">You must be at least 18 years old to register.</div>
+          </div>
+          <div class="field">
+            <label>Gender <span class="required">*</span></label>
+            <div class="input-wrap">
+              <span class="icon">⚧</span>
+              <select id="gender">
+                <option value="">Select gender</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+                <option value="Prefer not to say">Prefer not to say</option>
+              </select>
+            </div>
+            <div class="err-msg" id="err-gender">Please select your gender.</div>
+          </div>
+        </div>
+
+        <div class="section-title">Identity Documents</div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Voter ID <span class="required">*</span></label>
+            <div class="input-wrap">
+              <span class="icon">🪪</span>
+              <input type="text" id="voterID" placeholder="e.g. ABC1234567" maxlength="10" style="text-transform:uppercase">
+            </div>
+            <div class="err-msg" id="err-voterID">Voter ID must be 10 alphanumeric characters.</div>
+          </div>
+          <div class="field">
+            <label>Aadhaar Number <span class="required">*</span></label>
+            <div class="input-wrap">
+              <span class="icon">🔢</span>
+              <input type="text" id="aadhaar" placeholder="12-digit Aadhaar number" maxlength="12">
+            </div>
+            <div class="err-msg" id="err-aadhaar">Aadhaar must be exactly 12 digits.</div>
+          </div>
+          <div class="field full">
+            <label>Residential Address <span class="required">*</span></label>
+            <div class="input-wrap">
+              <span class="icon">🏠</span>
+              <textarea id="address" placeholder="Full address with city, state and PIN code"></textarea>
+            </div>
+            <div class="err-msg" id="err-address">Please enter your address.</div>
+          </div>
+        </div>
+
+        <div class="section-title">Security</div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Password <span class="required">*</span></label>
+            <div class="input-wrap">
+              <span class="icon">🔑</span>
+              <input type="password" id="password" placeholder="Min. 8 characters" oninput="checkStrength()">
+              <button class="toggle-pw" type="button" onclick="togglePw('password', this)">👁️</button>
+            </div>
+            <div class="strength-bar"><div class="s-seg" id="s1"></div><div class="s-seg" id="s2"></div><div class="s-seg" id="s3"></div></div>
+            <div class="err-msg" id="err-password">Password must be at least 8 characters.</div>
+          </div>
+          <div class="field">
+            <label>Confirm Password <span class="required">*</span></label>
+            <div class="input-wrap">
+              <span class="icon">🔒</span>
+              <input type="password" id="confirm-password" placeholder="Repeat your password">
+              <button class="toggle-pw" type="button" onclick="togglePw('confirm-password', this)">👁️</button>
+            </div>
+            <div class="err-msg" id="err-confirm">Passwords do not match.</div>
+          </div>
+        </div>
+
+        <button class="btn-register" onclick="handleRegister()">Register as Voter →</button>
+        <div class="login-link">Already registered? <a href="index.html">Sign In</a></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <p>© 2025 Election Commission of India &nbsp;|&nbsp;
+    <a href="#">Privacy Policy</a><a href="#">Terms & Conditions</a>
+  </p>
+</footer>
+
+<script>
+  function togglePw(id, btn) {
+    const el = document.getElementById(id);
+    el.type = el.type === 'password' ? 'text' : 'password';
+    btn.textContent = el.type === 'password' ? '👁️' : '🙈';
+  }
+
+  function checkStrength() {
+    const pw = document.getElementById('password').value;
+    const segs = [document.getElementById('s1'), document.getElementById('s2'), document.getElementById('s3')];
+    segs.forEach(s => { s.className = 's-seg'; });
+    if (pw.length >= 4) segs[0].classList.add('weak');
+    if (pw.length >= 8 && /[0-9]/.test(pw)) segs[1].classList.add('ok');
+    if (pw.length >= 10 && /[!@#$%^&*]/.test(pw)) segs[2].classList.add('strong');
+  }
+
+  function setErr(id, show) {
+    const el = document.getElementById('err-' + id);
+    const inp = document.getElementById(id);
+    if (el) el.classList.toggle('show', show);
+    if (inp) inp.classList.toggle('err', show);
+  }
+
+  function calcAge(dob) {
+    const today = new Date(), birth = new Date(dob);
+    let age = today.getFullYear() - birth.getFullYear();
+    const m = today.getMonth() - birth.getMonth();
+    if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) age--;
+    return age;
+  }
+
+  function handleRegister() {
+    const f = {
+      fullname: document.getElementById('fullname').value.trim(),
+      email: document.getElementById('email').value.trim(),
+      mobile: document.getElementById('mobile').value.trim(),
+      dob: document.getElementById('dob').value,
+      gender: document.getElementById('gender').value,
+      voterID: document.getElementById('voterID').value.trim().toUpperCase(),
+      aadhaar: document.getElementById('aadhaar').value.trim(),
+      address: document.getElementById('address').value.trim(),
+      password: document.getElementById('password').value,
+      confirm: document.getElementById('confirm-password').value,
+    };
+    let valid = true;
+
+    if (!f.fullname) { setErr('fullname', true); valid = false; } else setErr('fullname', false);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email)) { setErr('email', true); valid = false; } else setErr('email', false);
+    if (!/^\d{10}$/.test(f.mobile)) { setErr('mobile', true); valid = false; } else setErr('mobile', false);
+    if (!f.dob || calcAge(f.dob) < 18) { setErr('dob', true); valid = false; } else setErr('dob', false);
+    if (!f.gender) { setErr('gender', true); valid = false; } else setErr('gender', false);
+    if (!/^[A-Z0-9]{10}$/.test(f.voterID)) { setErr('voterID', true); valid = false; } else setErr('voterID', false);
+    if (!/^\d{12}$/.test(f.aadhaar)) { setErr('aadhaar', true); valid = false; } else setErr('aadhaar', false);
+    if (!f.address) { setErr('address', true); valid = false; } else setErr('address', false);
+    if (f.password.length < 8) { setErr('password', true); valid = false; } else setErr('password', false);
+    if (f.password !== f.confirm) { setErr('confirm', true); valid = false; } else setErr('confirm', false);
+    if (!valid) return;
+
+    // Check duplicate
+    const users = JSON.parse(localStorage.getItem('ovs_users') || '[]');
+    if (users.find(u => u.voterID === f.voterID)) {
+      alert('A voter with this Voter ID is already registered.');
+      return;
+    }
+    if (users.find(u => u.email === f.email)) {
+      alert('This email is already registered.');
+      return;
+    }
+
+    const newUser = { ...f, registeredAt: new Date().toISOString() };
+    delete newUser.confirm;
+    users.push(newUser);
+    localStorage.setItem('ovs_users', JSON.stringify(users));
+
+    document.getElementById('success-banner').style.display = 'block';
+    document.querySelector('.btn-register').textContent = '✅ Registered Successfully!';
+    document.querySelector('.btn-register').style.pointerEvents = 'none';
+    setTimeout(() => window.location.href = 'index.html', 2000);
+  }
+</script>
+</body>
+</html>

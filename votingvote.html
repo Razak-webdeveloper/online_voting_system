@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Online Voting System – Cast Your Vote</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0a1628; --deep: #0d1f3c; --blue: #1a3a6e;
+    --accent: #e8a020; --gold: #f5c842;
+    --white: #fff; --light: #e8edf5;
+    --glass: rgba(255,255,255,0.06);
+    --glass-border: rgba(255,255,255,0.12);
+    --success: #2ec4b6; --error: #ff4d6d;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--navy); color: var(--white); min-height: 100vh; }
+  .bg-canvas {
+    position: fixed; inset: 0; z-index: 0;
+    background: radial-gradient(ellipse at 30% 20%, #1a3a6e33 0%, transparent 55%),
+                radial-gradient(ellipse at 70% 80%, #e8a02015 0%, transparent 50%),
+                linear-gradient(180deg, #0a1628, #0d1f3c);
+  }
+
+  /* NAV */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 40px;
+    background: rgba(10,22,40,0.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--glass-border);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  }
+  .nav-brand { display: flex; align-items: center; gap: 12px; }
+  .logo-icon {
+    width: 40px; height: 40px;
+    background: linear-gradient(135deg, var(--accent), var(--gold));
+    border-radius: 10px; display: flex; align-items: center; justify-content: center;
+    font-size: 20px; box-shadow: 0 4px 14px rgba(232,160,32,0.4);
+  }
+  .nav-brand span { font-family: 'Playfair Display', serif; font-size: 1.05rem; }
+  .nav-links { display: flex; align-items: center; gap: 6px; }
+  .nav-links a {
+    padding: 8px 16px; border-radius: 8px; font-size: 0.85rem;
+    color: rgba(255,255,255,0.65); text-decoration: none;
+    transition: all 0.2s; display: flex; align-items: center; gap: 6px;
+  }
+  .nav-links a:hover { color: var(--white); background: rgba(255,255,255,0.07); }
+  .nav-links .logout-btn {
+    background: rgba(255,77,109,0.12); color: #ff7090; border: none; cursor: pointer;
+    padding: 8px 16px; border-radius: 8px; font-size: 0.85rem; font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
+  }
+  .nav-links .logout-btn:hover { background: rgba(255,77,109,0.25); }
+
+  /* HERO BANNER */
+  .hero-banner {
+    position: relative; z-index: 10;
+    background: linear-gradient(135deg, #1a3a6e 0%, #0a1628 60%);
+    padding: 60px 40px; text-align: center;
+    border-bottom: 1px solid var(--glass-border);
+    overflow: hidden;
+  }
+  .hero-banner::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23e8a020' fill-opacity='0.04'%3E%3Cpath d='M50 50c0-5.523 4.477-10 10-10s10 4.477 10 10-4.477 10-10 10c0 5.523-4.477 10-10 10s-10-4.477-10-10 4.477-10 10-10zM10 10c0-5.523 4.477-10 10-10s10 4.477 10 10-4.477 10-10 10c0 5.523-4.477 10-10 10S0 25.523 0 20s4.477-10 10-10z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+  .hero-banner .flag { font-size: 52px; margin-bottom: 16px; display: block; animation: wave 2s ease-in-out infinite; }
+  @keyframes wave { 0%,100%{transform:rotate(-5deg)} 50%{transform:rotate(5deg)} }
+  .hero-banner h1 { font-family: 'Playfair Display', serif; font-size: 2.6rem; }
+  .hero-banner h1 span { color: var(--gold); }
+  .hero-banner p { color: rgba(255,255,255,0.5); margin-top: 10px; font-size: 0.95rem; }
+  .user-welcome {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(232,160,32,0.1); border: 1px solid rgba(232,160,32,0.25);
+    padding: 8px 20px; border-radius: 100px;
+    margin-top: 16px; font-size: 0.88rem; color: var(--gold);
+  }
+
+  /* STATS PANEL */
+  .stats-section {
+    position: relative; z-index: 10;
+    padding: 30px 40px; max-width: 1200px; margin: 0 auto;
+  }
+  .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .stat-card {
+    background: var(--glass); border: 1px solid var(--glass-border);
+    border-radius: 16px; padding: 24px 28px;
+    backdrop-filter: blur(12px);
+    display: flex; align-items: center; gap: 16px;
+    transition: transform 0.3s;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+  }
+  .stat-card:hover { transform: translateY(-3px); }
+  .stat-icon { font-size: 32px; }
+  .stat-value { font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--gold); }
+  .stat-label { font-size: 0.78rem; color: rgba(255,255,255,0.45); margin-top: 2px; }
+
+  /* CANDIDATES */
+  .candidates-section {
+    position: relative; z-index: 10;
+    padding: 0 40px 60px; max-width: 1200px; margin: 0 auto;
+  }
+  .section-heading {
+    font-family: 'Playfair Display', serif; font-size: 1.6rem;
+    margin-bottom: 6px;
+  }
+  .section-heading span { color: var(--gold); }
+  .section-sub { color: rgba(255,255,255,0.4); font-size: 0.85rem; margin-bottom: 28px; }
+  .voting-rules {
+    background: rgba(232,160,32,0.08); border: 1px solid rgba(232,160,32,0.2);
+    border-radius: 12px; padding: 14px 20px;
+    display: flex; gap: 24px; align-items: center; flex-wrap: wrap;
+    margin-bottom: 28px; font-size: 0.82rem; color: rgba(255,255,255,0.6);
+  }
+  .rule { display: flex; align-items: center; gap: 6px; }
+
+  .candidates-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .candidate-card {
+    background: var(--glass); border: 1px solid var(--glass-border);
+    border-radius: 20px; overflow: hidden;
+    backdrop-filter: blur(12px);
+    transition: all 0.35s cubic-bezier(0.22,1,0.36,1);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    animation: card-in 0.5s both;
+  }
+  .candidate-card:nth-child(1){animation-delay:0.05s}
+  .candidate-card:nth-child(2){animation-delay:0.1s}
+  .candidate-card:nth-child(3){animation-delay:0.15s}
+  .candidate-card:nth-child(4){animation-delay:0.2s}
+  .candidate-card:nth-child(5){animation-delay:0.25s}
+  .candidate-card:nth-child(6){animation-delay:0.3s}
+  @keyframes card-in { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:none} }
+  .candidate-card:hover { transform: translateY(-6px); border-color: rgba(232,160,32,0.35); box-shadow: 0 20px 40px rgba(0,0,0,0.35); }
+
+  .card-header {
+    background: linear-gradient(135deg, #1a3a6e, #0d1f3c);
+    padding: 28px 20px; text-align: center; position: relative;
+  }
+  .candidate-avatar {
+    width: 80px; height: 80px; border-radius: 50%;
+    background: linear-gradient(135deg, #2a4a7e, #1a3a6e);
+    border: 3px solid var(--glass-border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px; margin: 0 auto 12px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+  }
+  .candidate-name { font-family: 'Playfair Display', serif; font-size: 1.1rem; }
+  .party-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(255,255,255,0.08); border: 1px solid var(--glass-border);
+    padding: 4px 12px; border-radius: 100px; margin-top: 8px; font-size: 0.78rem;
+    color: rgba(255,255,255,0.7);
+  }
+  .party-symbol { font-size: 1rem; }
+
+  .card-body { padding: 18px 20px; }
+  .detail-row { display: flex; gap: 8px; margin-bottom: 8px; font-size: 0.8rem; color: rgba(255,255,255,0.5); }
+  .detail-row strong { color: rgba(255,255,255,0.8); }
+  .detail-row span { color: var(--accent); font-weight: 500; }
+
+  .btn-vote {
+    width: 100%; margin-top: 14px; padding: 12px;
+    background: linear-gradient(135deg, var(--accent), var(--gold));
+    border: none; border-radius: 10px;
+    font-family: 'DM Sans', sans-serif; font-size: 0.9rem; font-weight: 600;
+    color: var(--navy); cursor: pointer; letter-spacing: 0.3px;
+    transition: all 0.3s; box-shadow: 0 4px 16px rgba(232,160,32,0.3);
+  }
+  .btn-vote:hover:not(:disabled) { transform: scale(1.02); box-shadow: 0 8px 20px rgba(232,160,32,0.4); }
+  .btn-vote:disabled {
+    background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.3);
+    cursor: not-allowed; box-shadow: none; transform: none;
+  }
+  .voted-badge {
+    text-align: center; padding: 10px;
+    font-size: 0.82rem; color: var(--success);
+    display: none; align-items: center; justify-content: center; gap: 6px;
+  }
+
+  /* Modal */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 500;
+    background: rgba(0,0,0,0.75); backdrop-filter: blur(8px);
+    display: none; align-items: center; justify-content: center;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal-box {
+    background: #0d1f3c; border: 1px solid var(--glass-border);
+    border-radius: 20px; padding: 40px;
+    max-width: 440px; width: 90%; text-align: center;
+    animation: modal-in 0.3s cubic-bezier(0.22,1,0.36,1);
+    box-shadow: 0 40px 80px rgba(0,0,0,0.5);
+  }
+  @keyframes modal-in { from{opacity:0;transform:scale(0.9)} to{opacity:1;transform:scale(1)} }
+  .modal-icon { font-size: 56px; margin-bottom: 16px; }
+  .modal-box h3 { font-family: 'Playfair Display', serif; font-size: 1.5rem; margin-bottom: 10px; }
+  .modal-box p { color: rgba(255,255,255,0.55); font-size: 0.9rem; line-height: 1.6; margin-bottom: 24px; }
+  .modal-candidate { 
+    background: rgba(232,160,32,0.1); border: 1px solid rgba(232,160,32,0.25);
+    border-radius: 12px; padding: 14px; margin-bottom: 20px;
+    color: var(--gold); font-weight: 500;
+  }
+  .modal-actions { display: flex; gap: 12px; }
+  .btn-cancel {
+    flex: 1; padding: 12px; background: rgba(255,255,255,0.06);
+    border: 1px solid var(--glass-border); border-radius: 10px;
+    color: rgba(255,255,255,0.6); cursor: pointer; font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem; transition: all 0.2s;
+  }
+  .btn-cancel:hover { background: rgba(255,255,255,0.1); }
+  .btn-confirm {
+    flex: 1; padding: 12px;
+    background: linear-gradient(135deg, var(--accent), var(--gold));
+    border: none; border-radius: 10px;
+    color: var(--navy); cursor: pointer; font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem; font-weight: 600; transition: all 0.2s;
+  }
+  .btn-confirm:hover { transform: scale(1.02); }
+
+  footer {
+    position: relative; z-index: 10;
+    text-align: center; padding: 16px;
+    border-top: 1px solid var(--glass-border);
+    background: rgba(10,22,40,0.5);
+    font-size: 0.75rem; color: rgba(255,255,255,0.3);
+  }
+  footer a { color: rgba(255,255,255,0.4); text-decoration: none; margin: 0 8px; }
+  footer a:hover { color: var(--accent); }
+
+  @media (max-width: 900px) { .candidates-grid { grid-template-columns: repeat(2,1fr); } }
+  @media (max-width: 600px) {
+    .candidates-grid, .stats-grid { grid-template-columns: 1fr; }
+    nav { padding: 12px 16px; }
+    .candidates-section, .stats-section { padding: 0 16px 40px; }
+    .hero-banner { padding: 40px 20px; }
+    .hero-banner h1 { font-size: 1.8rem; }
+    .nav-links a span { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="bg-canvas"></div>
+
+<!-- NAVBAR -->
+<nav>
+  <div class="nav-brand">
+    <div class="logo-icon">🗳️</div>
+    <span>Online Voting System</span>
+  </div>
+  <div class="nav-links">
+    <a href="votingvote.html">🏠 <span>Home</span></a>
+    <a href="feedbackvote.html">💬 <span>Feedback</span></a>
+    <a href="infovote.html">ℹ️ <span>Information</span></a>
+    <button class="logout-btn" onclick="handleLogout()">🚪 Logout</button>
+  </div>
+</nav>
+
+<!-- HERO BANNER -->
+<div class="hero-banner">
+  <span class="flag">🇮🇳</span>
+  <h1>General <span>Elections 2025</span></h1>
+  <p>Exercise your constitutional right — every vote shapes the nation's future</p>
+  <div class="user-welcome" id="userWelcome">👋 Welcome, Voter</div>
+</div>
+
+<!-- STATS -->
+<div class="stats-section">
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon">👥</div>
+      <div>
+        <div class="stat-value" id="stat-registered">0</div>
+        <div class="stat-label">Registered Voters</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">✅</div>
+      <div>
+        <div class="stat-value" id="stat-cast">0</div>
+        <div class="stat-label">Votes Cast</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">⏳</div>
+      <div>
+        <div class="stat-value" id="stat-remaining">0</div>
+        <div class="stat-label">Remaining Votes</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CANDIDATES -->
+<div class="candidates-section">
+  <h2 class="section-heading">Choose Your <span>Candidate</span></h2>
+  <p class="section-sub">Review candidates carefully before casting your vote. Your choice is final.</p>
+  <div class="voting-rules">
+    <div class="rule">🔒 One person, one vote</div>
+    <div class="rule">📋 Verify candidate details</div>
+    <div class="rule">🤫 Your vote is confidential</div>
+    <div class="rule">✅ Vote cannot be changed</div>
+  </div>
+  <div class="candidates-grid" id="candidatesGrid"></div>
+</div>
+
+<!-- CONFIRM MODAL -->
+<div class="modal-overlay" id="voteModal">
+  <div class="modal-box">
+    <div class="modal-icon">🗳️</div>
+    <h3>Confirm Your Vote</h3>
+    <p>You are about to cast your vote for:</p>
+    <div class="modal-candidate" id="modalCandidateName"></div>
+    <p style="font-size:0.8rem; color: rgba(255,77,109,0.8);">⚠️ This action is irreversible. Once submitted, your vote cannot be changed.</p>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-confirm" onclick="confirmVote()">Confirm Vote ✓</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <p>© 2025 Election Commission of India &nbsp;|&nbsp;
+    <a href="#">Privacy Policy</a><a href="#">Terms & Conditions</a>
+  </p>
+</footer>
+
+<script>
+  const candidates = [
+    { id: 1, name: 'Rajesh Kumar Sharma', party: 'National Democratic Alliance', symbol: '🪷', emoji: '👨‍💼', age: 54, constituency: 'Central Delhi', education: 'M.B.A, Ph.D' },
+    { id: 2, name: 'Priya Meenakshi Iyer', party: 'Indian National Congress', symbol: '✋', emoji: '👩‍⚖️', age: 48, constituency: 'South Mumbai', education: 'LL.B, M.A.' },
+    { id: 3, name: 'Arjun Singh Yadav', party: 'Samajwadi Party', symbol: '🚲', emoji: '👨‍🌾', age: 62, constituency: 'Varanasi East', education: 'B.A., M.P.S.' },
+    { id: 4, name: 'Kavitha Reddy Nair', party: 'Telangana Rashtra Samithi', symbol: '🌺', emoji: '👩‍💼', age: 45, constituency: 'Hyderabad North', education: 'M.Sc., M.B.A.' },
+    { id: 5, name: 'Mohammed Ayaan Khan', party: 'All India Majlis-e-Ittehadul', symbol: '⭐', emoji: '👨‍⚕️', age: 57, constituency: 'Old City Bhopal', education: 'M.B.B.S., M.P.H.' },
+    { id: 6, name: 'Lakshmi Devi Bai', party: 'Bahujan Samaj Party', symbol: '🐘', emoji: '👩‍🏫', age: 51, constituency: 'Lucknow West', education: 'M.Ed., Ph.D.' },
+  ];
+
+  let selectedCandidateId = null;
+  let currentUser = null;
+
+  function init() {
+    currentUser = JSON.parse(localStorage.getItem('ovs_current_user') || 'null');
+    if (!currentUser || !sessionStorage.getItem('ovs_logged_in')) {
+      window.location.href = 'index.html'; return;
+    }
+    document.getElementById('userWelcome').textContent = `👋 Welcome, ${currentUser.fullname}`;
+    animateStats();
+    renderCandidates();
+  }
+
+  function animateStats() {
+    const users = JSON.parse(localStorage.getItem('ovs_users') || '[]');
+    const votes = JSON.parse(localStorage.getItem('ovs_votes') || '[]');
+    const registered = users.length;
+    const cast = votes.length;
+    const remaining = Math.max(0, registered - cast);
+    countUp('stat-registered', registered);
+    countUp('stat-cast', cast);
+    countUp('stat-remaining', remaining);
+  }
+
+  function countUp(id, target) {
+    const el = document.getElementById(id);
+    let cur = 0;
+    const step = Math.ceil(target / 40);
+    const iv = setInterval(() => {
+      cur = Math.min(cur + step, target);
+      el.textContent = cur.toLocaleString();
+      if (cur >= target) clearInterval(iv);
+    }, 40);
+  }
+
+  function hasVoted() {
+    const votes = JSON.parse(localStorage.getItem('ovs_votes') || '[]');
+    return votes.find(v => v.voterID === currentUser.voterID);
+  }
+
+  function renderCandidates() {
+    const grid = document.getElementById('candidatesGrid');
+    const voted = hasVoted();
+    grid.innerHTML = candidates.map(c => `
+      <div class="candidate-card">
+        <div class="card-header">
+          <div class="candidate-avatar">${c.emoji}</div>
+          <div class="candidate-name">${c.name}</div>
+          <div class="party-badge"><span class="party-symbol">${c.symbol}</span> ${c.party}</div>
+        </div>
+        <div class="card-body">
+          <div class="detail-row">🎂 Age: <strong>${c.age} years</strong></div>
+          <div class="detail-row">📍 Constituency: <span>${c.constituency}</span></div>
+          <div class="detail-row">🎓 Education: <strong>${c.education}</strong></div>
+          ${voted
+            ? `<div class="voted-badge" style="display:flex">${voted.candidateId == c.id ? '✅ You Voted Here' : '🔒 Voting Closed'}</div>`
+            : `<button class="btn-vote" onclick="openModal(${c.id}, '${c.name}', '${c.party}')">🗳️ Cast Vote</button>`
+          }
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function openModal(id, name, party) {
+    selectedCandidateId = id;
+    document.getElementById('modalCandidateName').textContent = `${name} — ${party}`;
+    document.getElementById('voteModal').classList.add('show');
+  }
+  function closeModal() {
+    document.getElementById('voteModal').classList.remove('show');
+    selectedCandidateId = null;
+  }
+
+  function confirmVote() {
+    if (!selectedCandidateId) return;
+    const candidate = candidates.find(c => c.id === selectedCandidateId);
+    const votes = JSON.parse(localStorage.getItem('ovs_votes') || '[]');
+    const txID = 'TXN' + Date.now() + Math.floor(Math.random()*9999);
+    const now = new Date();
+    const voteRecord = {
+      voterID: currentUser.voterID,
+      voterName: currentUser.fullname,
+      candidateId: candidate.id,
+      candidateName: candidate.name,
+      partyName: candidate.party,
+      date: now.toLocaleDateString('en-IN'),
+      time: now.toLocaleTimeString('en-IN'),
+      txID,
+    };
+    votes.push(voteRecord);
+    localStorage.setItem('ovs_votes', JSON.stringify(votes));
+    localStorage.setItem('ovs_last_vote', JSON.stringify(voteRecord));
+    closeModal();
+    setTimeout(() => window.location.href = 'acknvote.html', 300);
+  }
+
+  function handleLogout() {
+    sessionStorage.removeItem('ovs_logged_in');
+    localStorage.removeItem('ovs_current_user');
+    window.location.href = 'index.html';
+  }
+
+  init();
+</script>
+</body>
+</html>

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Online Voting System – Acknowledgment</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--navy:#0a1628;--navy2:#112240;--gold:#c9a84c;--gold2:#e8c96e;--white:#f0f4ff;--glass:rgba(255,255,255,0.06);--glass-border:rgba(201,168,76,0.25);--success:#4ecdc4;}
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  body{min-height:100vh;font-family:'DM Sans',sans-serif;background:var(--navy);color:var(--white);display:flex;flex-direction:column;overflow-x:hidden;}
+  .bg-layer{position:fixed;inset:0;z-index:0;background:radial-gradient(ellipse 70% 50% at 50% 20%,rgba(78,205,196,0.08) 0%,transparent 60%),radial-gradient(ellipse 80% 60% at 20% 80%,rgba(201,168,76,0.08) 0%,transparent 60%),linear-gradient(135deg,#0a1628 0%,#112240 60%,#091525 100%);}
+  .bg-pattern{position:fixed;inset:0;z-index:0;opacity:.025;background-image:radial-gradient(circle,var(--gold) 1px,transparent 1px);background-size:36px 36px;}
+  .confetti{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden;}
+  .confetti-piece{position:absolute;width:8px;height:8px;border-radius:2px;animation:confettiFall linear infinite;}
+  @keyframes confettiFall{0%{transform:translateY(-20px) rotate(0deg);opacity:1;}100%{transform:translateY(110vh) rotate(720deg);opacity:0;}}
+
+  header{position:relative;z-index:10;display:flex;align-items:center;gap:16px;padding:18px 40px;border-bottom:1px solid var(--glass-border);background:rgba(10,22,40,.85);backdrop-filter:blur(12px);}
+  .logo-wrap{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--gold2));display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 0 18px rgba(201,168,76,.4);}
+  .app-name{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--gold2);}
+  .app-sub{font-size:.7rem;color:rgba(240,244,255,.5);letter-spacing:.1em;text-transform:uppercase;}
+
+  main{position:relative;z-index:5;flex:1;display:flex;align-items:center;justify-content:center;padding:40px 20px;}
+
+  .ack-card{background:var(--glass);border:1px solid var(--glass-border);border-radius:28px;backdrop-filter:blur(20px);box-shadow:0 40px 80px rgba(0,0,0,.5);max-width:680px;width:100%;overflow:hidden;animation:popIn .7s cubic-bezier(.34,1.56,.64,1) both;}
+  @keyframes popIn{from{opacity:0;transform:scale(.85) translateY(30px);}to{opacity:1;transform:scale(1) translateY(0);}}
+
+  .ack-top{background:linear-gradient(135deg,#0d2040,#1a3a6b);padding:48px 40px 36px;text-align:center;position:relative;overflow:hidden;}
+  .ack-top::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 100%,rgba(78,205,196,.15) 0%,transparent 60%);}
+  .success-ring{width:110px;height:110px;border-radius:50%;background:rgba(78,205,196,.12);border:3px solid rgba(78,205,196,.5);display:flex;align-items:center;justify-content:center;margin:0 auto 22px;position:relative;z-index:2;animation:ringPulse 2s ease-in-out infinite;}
+  @keyframes ringPulse{0%,100%{box-shadow:0 0 0 0 rgba(78,205,196,.3);}50%{box-shadow:0 0 0 18px rgba(78,205,196,0);}}
+  .success-ring span{font-size:48px;}
+  .ack-top h1{font-family:'Playfair Display',serif;font-size:2rem;color:var(--success);position:relative;z-index:2;margin-bottom:8px;}
+  .ack-top p{font-size:.9rem;color:rgba(240,244,255,.6);position:relative;z-index:2;line-height:1.6;}
+
+  .ack-body{padding:36px 40px;}
+  .receipt-title{display:flex;align-items:center;gap:10px;font-size:.75rem;font-weight:700;color:var(--gold2);text-transform:uppercase;letter-spacing:.12em;margin-bottom:20px;}
+  .receipt-title::after{content:'';flex:1;height:1px;background:var(--glass-border);}
+
+  .receipt-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:28px;}
+  .receipt-item{background:rgba(255,255,255,.04);border:1px solid rgba(201,168,76,.12);border-radius:12px;padding:14px 18px;}
+  .receipt-label{font-size:.72rem;color:rgba(240,244,255,.45);text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px;}
+  .receipt-value{font-size:.95rem;font-weight:600;color:var(--white);word-break:break-all;}
+  .receipt-item.full{grid-column:1/-1;}
+  .tx-item{background:rgba(201,168,76,.07);border:1px solid rgba(201,168,76,.25);}
+  .tx-item .receipt-value{color:var(--gold2);font-family:'DM Sans',sans-serif;font-size:.85rem;}
+
+  .btn-row{display:flex;gap:14px;flex-wrap:wrap;}
+  .btn{flex:1;min-width:160px;padding:14px;border:none;border-radius:10px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.92rem;font-weight:600;transition:all .3s;letter-spacing:.03em;}
+  .btn-primary{background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--navy);box-shadow:0 4px 18px rgba(201,168,76,.3);}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(201,168,76,.5);}
+  .btn-secondary{background:rgba(78,205,196,.1);border:1px solid rgba(78,205,196,.3);color:var(--success);}
+  .btn-secondary:hover{background:rgba(78,205,196,.18);}
+
+  footer{position:relative;z-index:10;text-align:center;padding:16px;font-size:.75rem;color:rgba(240,244,255,.3);border-top:1px solid rgba(201,168,76,.08);}
+  footer a{color:var(--gold2);text-decoration:none;margin:0 8px;}
+  @media(max-width:600px){.receipt-grid{grid-template-columns:1fr;}.ack-body{padding:28px 22px;}.ack-top{padding:36px 24px 28px;}.btn-row{flex-direction:column;}}
+</style>
+</head>
+<body>
+<div class="bg-layer"></div><div class="bg-pattern"></div>
+<div class="confetti" id="confettiContainer"></div>
+
+<header>
+  <div class="logo-wrap">🗳️</div>
+  <div>
+    <div class="app-name">Online Voting System</div>
+    <div class="app-sub">Election Commission of India</div>
+  </div>
+</header>
+
+<main>
+  <div class="ack-card">
+    <div class="ack-top">
+      <div class="success-ring"><span>✅</span></div>
+      <h1>Thank You For Voting!</h1>
+      <p>Your vote has been recorded successfully. You have fulfilled your democratic duty.</p>
+    </div>
+    <div class="ack-body">
+      <div class="receipt-title">🧾 Voting Receipt</div>
+      <div class="receipt-grid" id="receiptGrid">
+        <!-- filled by JS -->
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="downloadReceipt()">⬇️ Download Receipt</button>
+        <button class="btn btn-secondary" onclick="location.href='feedbackvote.html'">💬 Give Feedback</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <span>© 2025 Online Voting System.</span>
+  <a href="#">Privacy Policy</a><a href="#">Terms &amp; Conditions</a>
+</footer>
+
+<script>
+// Redirect guard
+const logged = localStorage.getItem('loggedIn');
+const lastVote = localStorage.getItem('lastVote');
+if (!logged || !lastVote) { location.href = 'votingvote.html'; }
+
+const vote = JSON.parse(lastVote || '{}');
+const user = JSON.parse(logged || '{}');
+
+const fields = [
+  { label: 'Voter Name',       value: vote.voterName || user.fullName || '—',  full: false },
+  { label: 'Voter ID',         value: vote.voterId || user.voterId || '—',      full: false },
+  { label: 'Candidate Voted',  value: vote.candidateName || '—',                full: false },
+  { label: 'Party',            value: vote.party || '—',                        full: false },
+  { label: 'Voting Date',      value: vote.date || '—',                         full: false },
+  { label: 'Voting Time',      value: vote.time || '—',                         full: false },
+  { label: 'Transaction ID',   value: vote.txId || '—',                         full: true, tx: true },
+];
+
+const grid = document.getElementById('receiptGrid');
+fields.forEach(f => {
+  const div = document.createElement('div');
+  div.className = 'receipt-item' + (f.full ? ' full' : '') + (f.tx ? ' tx-item' : '');
+  div.innerHTML = `<div class="receipt-label">${f.label}</div><div class="receipt-value">${f.value}</div>`;
+  grid.appendChild(div);
+});
+
+// Confetti
+const colors = ['#c9a84c','#e8c96e','#4ecdc4','#f0f4ff','#ff6b6b','#a8e6cf'];
+const container = document.getElementById('confettiContainer');
+for (let i = 0; i < 60; i++) {
+  const el = document.createElement('div');
+  el.className = 'confetti-piece';
+  el.style.cssText = `
+    left:${Math.random()*100}%;
+    background:${colors[Math.floor(Math.random()*colors.length)]};
+    width:${6+Math.random()*8}px;height:${6+Math.random()*8}px;
+    animation-duration:${3+Math.random()*4}s;
+    animation-delay:${Math.random()*3}s;
+    border-radius:${Math.random()>0.5?'50%':'2px'};
+  `;
+  container.appendChild(el);
+}
+
+function downloadReceipt() {
+  const lines = [
+    '============================================',
+    '        ONLINE VOTING SYSTEM',
+    '      Election Commission of India',
+    '============================================',
+    '           OFFICIAL VOTING RECEIPT',
+    '--------------------------------------------',
+    `Voter Name     : ${vote.voterName || user.fullName}`,
+    `Voter ID       : ${vote.voterId || user.voterId}`,
+    `Candidate      : ${vote.candidateName}`,
+    `Party          : ${vote.party}`,
+    `Date           : ${vote.date}`,
+    `Time           : ${vote.time}`,
+    `Transaction ID : ${vote.txId}`,
+    '--------------------------------------------',
+    'This receipt confirms your vote has been',
+    'successfully recorded. Thank you for voting!',
+    '============================================',
+  ].join('\n');
+
+  const blob = new Blob([lines], { type: 'text/plain' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `VotingReceipt_${vote.txId}.txt`;
+  a.click();
+}
+</script>
+</body>
+</html>

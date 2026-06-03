@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Online Voting System – Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0a1628;
+    --deep: #0d1f3c;
+    --blue: #1a3a6e;
+    --accent: #e8a020;
+    --gold: #f5c842;
+    --light: #e8edf5;
+    --white: #ffffff;
+    --glass: rgba(255,255,255,0.07);
+    --glass-border: rgba(255,255,255,0.15);
+    --error: #ff4d6d;
+    --success: #2ec4b6;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--navy);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+  }
+  /* Animated background */
+  .bg-canvas {
+    position: fixed; inset: 0; z-index: 0;
+    background: radial-gradient(ellipse at 20% 50%, #1a3a6e55 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 20%, #e8a02022 0%, transparent 50%),
+                radial-gradient(ellipse at 60% 80%, #0d1f3c 0%, #0a1628 100%);
+  }
+  .bg-canvas::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.02'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+  /* Floating particles */
+  .particles { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+  .particle {
+    position: absolute;
+    width: 3px; height: 3px;
+    background: var(--gold);
+    border-radius: 50%;
+    opacity: 0;
+    animation: float-up linear infinite;
+  }
+  @keyframes float-up {
+    0% { transform: translateY(100vh) scale(0); opacity: 0; }
+    10% { opacity: 0.6; }
+    90% { opacity: 0.3; }
+    100% { transform: translateY(-10vh) scale(1.5); opacity: 0; }
+  }
+
+  /* HEADER */
+  header {
+    position: relative; z-index: 10;
+    display: flex; align-items: center; gap: 14px;
+    padding: 18px 40px;
+    border-bottom: 1px solid var(--glass-border);
+    background: rgba(10,22,40,0.6);
+    backdrop-filter: blur(12px);
+  }
+  .logo-icon {
+    width: 46px; height: 46px;
+    background: linear-gradient(135deg, var(--accent), var(--gold));
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; box-shadow: 0 4px 20px rgba(232,160,32,0.4);
+    flex-shrink: 0;
+  }
+  .brand-text h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem; color: var(--white); letter-spacing: 0.5px;
+  }
+  .brand-text p { font-size: 0.72rem; color: rgba(255,255,255,0.45); letter-spacing: 2px; text-transform: uppercase; }
+
+  /* MAIN */
+  main {
+    position: relative; z-index: 10;
+    flex: 1; display: flex; align-items: center; justify-content: center;
+    padding: 40px 20px;
+  }
+  .login-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    max-width: 940px; width: 100%;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 24px;
+    backdrop-filter: blur(20px);
+    overflow: hidden;
+    box-shadow: 0 40px 80px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.05);
+    animation: slide-in 0.6s cubic-bezier(0.22,1,0.36,1) both;
+  }
+  @keyframes slide-in {
+    from { opacity: 0; transform: translateY(30px) scale(0.97); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  /* Left panel – banner */
+  .banner-panel {
+    position: relative;
+    background: linear-gradient(160deg, #1a3a6e 0%, #0a1628 100%);
+    padding: 50px 40px;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    min-height: 520px;
+    overflow: hidden;
+  }
+  .banner-panel::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'%3E%3Ccircle cx='200' cy='180' r='160' fill='none' stroke='%23e8a020' stroke-width='1' stroke-opacity='0.15'/%3E%3Ccircle cx='200' cy='180' r='120' fill='none' stroke='%23e8a020' stroke-width='1' stroke-opacity='0.1'/%3E%3Ccircle cx='200' cy='180' r='80' fill='none' stroke='%23e8a020' stroke-width='1' stroke-opacity='0.08'/%3E%3C/svg%3E") center/cover;
+  }
+  .banner-icon {
+    font-size: 100px;
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -60%);
+    animation: pulse-icon 3s ease-in-out infinite;
+    filter: drop-shadow(0 0 30px rgba(232,160,32,0.5));
+  }
+  @keyframes pulse-icon {
+    0%, 100% { transform: translate(-50%, -60%) scale(1); }
+    50% { transform: translate(-50%, -60%) scale(1.06); }
+  }
+  .banner-content { position: relative; z-index: 2; }
+  .banner-content h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem; color: var(--white);
+    line-height: 1.2; margin-bottom: 12px;
+  }
+  .banner-content h2 span { color: var(--gold); }
+  .banner-content p { font-size: 0.88rem; color: rgba(255,255,255,0.55); line-height: 1.6; }
+  .banner-badges { display: flex; gap: 8px; margin-top: 20px; flex-wrap: wrap; }
+  .badge {
+    background: rgba(232,160,32,0.12);
+    border: 1px solid rgba(232,160,32,0.3);
+    color: var(--gold);
+    font-size: 0.7rem; letter-spacing: 1px; text-transform: uppercase;
+    padding: 5px 12px; border-radius: 100px;
+  }
+  /* Right panel – form */
+  .form-panel { padding: 50px 44px; display: flex; flex-direction: column; justify-content: center; }
+  .form-panel h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem; color: var(--white);
+    margin-bottom: 6px;
+  }
+  .form-panel .sub { font-size: 0.85rem; color: rgba(255,255,255,0.45); margin-bottom: 36px; }
+
+  .field { margin-bottom: 20px; }
+  .field label {
+    display: block; font-size: 0.78rem; font-weight: 500;
+    color: rgba(255,255,255,0.6); letter-spacing: 1px;
+    text-transform: uppercase; margin-bottom: 8px;
+  }
+  .input-wrap { position: relative; }
+  .input-wrap .icon {
+    position: absolute; left: 16px; top: 50%; transform: translateY(-50%);
+    font-size: 16px; opacity: 0.5; pointer-events: none;
+  }
+  .input-wrap input {
+    width: 100%; padding: 14px 16px 14px 46px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    color: var(--white); font-family: 'DM Sans', sans-serif; font-size: 0.95rem;
+    outline: none; transition: all 0.3s;
+  }
+  .input-wrap input::placeholder { color: rgba(255,255,255,0.25); }
+  .input-wrap input:focus {
+    border-color: var(--accent);
+    background: rgba(232,160,32,0.08);
+    box-shadow: 0 0 0 3px rgba(232,160,32,0.12);
+  }
+  .toggle-pw {
+    position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+    background: none; border: none; cursor: pointer; font-size: 16px; opacity: 0.4;
+    transition: opacity 0.2s; color: white;
+  }
+  .toggle-pw:hover { opacity: 0.9; }
+
+  #error-msg {
+    background: rgba(255,77,109,0.12); border: 1px solid rgba(255,77,109,0.3);
+    color: #ff7090; border-radius: 10px; padding: 10px 14px;
+    font-size: 0.83rem; margin-bottom: 18px; display: none;
+  }
+
+  .btn-login {
+    width: 100%; padding: 15px;
+    background: linear-gradient(135deg, var(--accent), var(--gold));
+    border: none; border-radius: 12px;
+    font-family: 'DM Sans', sans-serif; font-size: 1rem; font-weight: 600;
+    color: var(--navy); cursor: pointer; letter-spacing: 0.5px;
+    transition: all 0.3s; position: relative; overflow: hidden;
+    box-shadow: 0 8px 24px rgba(232,160,32,0.35);
+  }
+  .btn-login::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, transparent, rgba(255,255,255,0.2), transparent);
+    transform: translateX(-100%); transition: transform 0.4s;
+  }
+  .btn-login:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(232,160,32,0.45); }
+  .btn-login:hover::after { transform: translateX(100%); }
+  .btn-login:active { transform: translateY(0); }
+
+  .divider { display: flex; align-items: center; gap: 12px; margin: 20px 0; }
+  .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--glass-border); }
+  .divider span { font-size: 0.75rem; color: rgba(255,255,255,0.3); }
+
+  .btn-register {
+    width: 100%; padding: 14px;
+    background: transparent;
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif; font-size: 0.95rem; font-weight: 500;
+    color: rgba(255,255,255,0.7); cursor: pointer;
+    transition: all 0.3s; text-decoration: none; display: block; text-align: center;
+  }
+  .btn-register:hover {
+    border-color: var(--accent); color: var(--accent);
+    background: rgba(232,160,32,0.06);
+  }
+
+  /* FOOTER */
+  footer {
+    position: relative; z-index: 10;
+    text-align: center; padding: 16px;
+    border-top: 1px solid var(--glass-border);
+    background: rgba(10,22,40,0.4);
+  }
+  footer p { font-size: 0.75rem; color: rgba(255,255,255,0.3); }
+  footer a { color: rgba(255,255,255,0.45); text-decoration: none; margin: 0 8px; }
+  footer a:hover { color: var(--accent); }
+
+  @media (max-width: 700px) {
+    .login-container { grid-template-columns: 1fr; }
+    .banner-panel { display: none; }
+    .form-panel { padding: 36px 28px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-canvas"></div>
+<div class="particles" id="particles"></div>
+
+<header>
+  <div class="logo-icon">🗳️</div>
+  <div class="brand-text">
+    <h1>Online Voting System</h1>
+    <p>Election Commission of India</p>
+  </div>
+</header>
+
+<main>
+  <div class="login-container">
+    <!-- Left Banner -->
+    <div class="banner-panel">
+      <div class="banner-icon">🗳️</div>
+      <div class="banner-content">
+        <h2>Your Vote,<br><span>Your Voice</span></h2>
+        <p>Participate in democracy. Every vote counts in shaping the future of our nation.</p>
+        <div class="banner-badges">
+          <span class="badge">🔒 Secure</span>
+          <span class="badge">✅ Verified</span>
+          <span class="badge">📜 Transparent</span>
+        </div>
+      </div>
+    </div>
+    <!-- Right Form -->
+    <div class="form-panel">
+      <h2>Welcome Back</h2>
+      <p class="sub">Sign in to cast your vote</p>
+
+      <div id="error-msg">⚠️ Invalid username or password. Please try again.</div>
+
+      <div class="field">
+        <label>Username / Voter ID</label>
+        <div class="input-wrap">
+          <span class="icon">👤</span>
+          <input type="text" id="username" placeholder="Enter your Voter ID or Email" autocomplete="username">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Password</label>
+        <div class="input-wrap">
+          <span class="icon">🔑</span>
+          <input type="password" id="password" placeholder="Enter your password" autocomplete="current-password">
+          <button class="toggle-pw" type="button" id="togglePw" title="Show/Hide password">👁️</button>
+        </div>
+      </div>
+
+      <button class="btn-login" onclick="handleLogin()">Sign In →</button>
+
+      <div class="divider"><span>New voter?</span></div>
+
+      <a class="btn-register" href="registervote.html">Create an Account</a>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <p>© 2025 Election Commission of India &nbsp;|&nbsp;
+    <a href="#">Privacy Policy</a>
+    <a href="#">Terms & Conditions</a>
+  </p>
+</footer>
+
+<script>
+  // Particles
+  const pc = document.getElementById('particles');
+  for (let i = 0; i < 18; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.left = Math.random() * 100 + '%';
+    p.style.animationDuration = (8 + Math.random() * 14) + 's';
+    p.style.animationDelay = (Math.random() * 12) + 's';
+    p.style.width = p.style.height = (2 + Math.random() * 3) + 'px';
+    pc.appendChild(p);
+  }
+
+  // Toggle password visibility
+  document.getElementById('togglePw').addEventListener('click', function() {
+    const pw = document.getElementById('password');
+    pw.type = pw.type === 'password' ? 'text' : 'password';
+    this.textContent = pw.type === 'password' ? '👁️' : '🙈';
+  });
+
+  function handleLogin() {
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value;
+    const errDiv = document.getElementById('error-msg');
+    errDiv.style.display = 'none';
+
+    if (!username || !password) {
+      errDiv.textContent = '⚠️ Please fill in all fields.';
+      errDiv.style.display = 'block'; return;
+    }
+
+    // Check registered users from localStorage
+    const users = JSON.parse(localStorage.getItem('ovs_users') || '[]');
+    const user = users.find(u =>
+      (u.email === username || u.voterID === username) && u.password === password
+    );
+
+    if (!user) {
+      errDiv.textContent = '⚠️ Invalid credentials. Please check and try again.';
+      errDiv.style.display = 'block'; return;
+    }
+
+    // Store logged-in user
+    localStorage.setItem('ovs_current_user', JSON.stringify(user));
+    sessionStorage.setItem('ovs_logged_in', 'true');
+
+    const btn = document.querySelector('.btn-login');
+    btn.textContent = '✅ Authenticated...';
+    btn.style.pointerEvents = 'none';
+    setTimeout(() => { window.location.href = 'votingvote.html'; }, 800);
+  }
+
+  // Allow Enter key
+  document.addEventListener('keydown', e => { if (e.key === 'Enter') handleLogin(); });
+</script>
+</body>
+</html>

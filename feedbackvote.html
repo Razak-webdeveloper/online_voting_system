@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Online Voting System – Feedback</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--navy:#0a1628;--navy2:#112240;--gold:#c9a84c;--gold2:#e8c96e;--white:#f0f4ff;--glass:rgba(255,255,255,0.06);--glass-border:rgba(201,168,76,0.25);--error:#ff6b6b;--success:#4ecdc4;}
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  body{min-height:100vh;font-family:'DM Sans',sans-serif;background:var(--navy);color:var(--white);display:flex;flex-direction:column;overflow-x:hidden;}
+  .bg-layer{position:fixed;inset:0;z-index:0;background:radial-gradient(ellipse 70% 50% at 80% 20%,rgba(201,168,76,.1) 0%,transparent 60%),radial-gradient(ellipse 60% 60% at 10% 80%,rgba(78,205,196,.06) 0%,transparent 60%),linear-gradient(150deg,#0a1628 0%,#112240 55%,#091525 100%);}
+  .bg-pattern{position:fixed;inset:0;z-index:0;opacity:.025;background-image:repeating-linear-gradient(-45deg,transparent,transparent 28px,var(--gold) 28px,var(--gold) 29px);}
+  .orb{position:fixed;border-radius:50%;filter:blur(80px);z-index:0;animation:float 7s ease-in-out infinite;}
+  .orb1{width:350px;height:350px;background:rgba(201,168,76,.07);top:-80px;left:-80px;}
+  .orb2{width:280px;height:280px;background:rgba(78,205,196,.05);bottom:-60px;right:-60px;animation-delay:-3.5s;}
+  @keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-25px);}}
+
+  header{position:relative;z-index:10;display:flex;align-items:center;gap:16px;padding:18px 40px;border-bottom:1px solid var(--glass-border);background:rgba(10,22,40,.85);backdrop-filter:blur(12px);}
+  .logo-wrap{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--gold2));display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 0 18px rgba(201,168,76,.4);}
+  .app-name{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--gold2);}
+  .app-sub{font-size:.7rem;color:rgba(240,244,255,.5);letter-spacing:.1em;text-transform:uppercase;}
+  .header-nav{margin-left:auto;display:flex;gap:8px;}
+  .nav-link{padding:8px 16px;border-radius:8px;color:rgba(240,244,255,.7);font-size:.85rem;text-decoration:none;transition:all .2s;}
+  .nav-link:hover{background:rgba(201,168,76,.1);color:var(--gold2);}
+
+  main{position:relative;z-index:5;flex:1;display:flex;align-items:center;justify-content:center;padding:44px 20px;}
+
+  .container{display:grid;grid-template-columns:1fr 380px;max-width:1000px;width:100%;gap:0;background:var(--glass);border:1px solid var(--glass-border);border-radius:24px;backdrop-filter:blur(20px);box-shadow:0 40px 80px rgba(0,0,0,.5);overflow:hidden;animation:slideUp .7s ease both;}
+  @keyframes slideUp{from{opacity:0;transform:translateY(36px);}to{opacity:1;transform:translateY(0);}}
+
+  /* Form side */
+  .form-area{padding:50px 44px;}
+  .form-area h2{font-family:'Playfair Display',serif;font-size:2rem;margin-bottom:6px;}
+  .form-area .sub{font-size:.85rem;color:rgba(240,244,255,.5);margin-bottom:36px;line-height:1.6;}
+
+  .field{margin-bottom:20px;}
+  .field label{display:block;font-size:.76rem;font-weight:600;color:var(--gold2);letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px;}
+  .field input,.field textarea{width:100%;padding:13px 16px;background:rgba(255,255,255,.05);border:1px solid rgba(201,168,76,.2);border-radius:10px;color:var(--white);font-family:'DM Sans',sans-serif;font-size:.92rem;transition:all .3s;outline:none;resize:vertical;}
+  .field input::placeholder,.field textarea::placeholder{color:rgba(240,244,255,.25);}
+  .field input:focus,.field textarea:focus{border-color:var(--gold);background:rgba(201,168,76,.06);box-shadow:0 0 0 3px rgba(201,168,76,.1);}
+  .field input.error,.field textarea.error{border-color:var(--error);}
+  .err-msg{color:var(--error);font-size:.75rem;margin-top:5px;display:none;}
+  .err-msg.show{display:block;}
+
+  /* Stars */
+  .stars{display:flex;gap:6px;margin-bottom:4px;}
+  .star{font-size:34px;cursor:pointer;transition:transform .2s,filter .2s;filter:grayscale(1) opacity(.4);user-select:none;}
+  .star.active{filter:grayscale(0) drop-shadow(0 0 6px rgba(201,168,76,.6));}
+  .star:hover{transform:scale(1.15);}
+  .star-label{font-size:.78rem;color:rgba(240,244,255,.45);margin-top:4px;}
+
+  .btn{width:100%;padding:15px;border:none;border-radius:10px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:1rem;font-weight:600;transition:all .3s;letter-spacing:.04em;}
+  .btn-primary{background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--navy);box-shadow:0 4px 20px rgba(201,168,76,.3);margin-bottom:12px;}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(201,168,76,.5);}
+  .btn-secondary{background:transparent;border:1px solid var(--glass-border);color:var(--gold2);}
+  .btn-secondary:hover{background:rgba(201,168,76,.08);}
+
+  .success-banner{background:rgba(78,205,196,.1);border:1px solid rgba(78,205,196,.3);border-radius:10px;padding:14px 18px;color:var(--success);font-size:.9rem;margin-bottom:20px;display:none;text-align:center;}
+  .success-banner.show{display:block;animation:fadeIn .4s ease;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(-8px);}to{opacity:1;transform:translateY(0);}}
+
+  /* Info sidebar */
+  .info-side{background:linear-gradient(160deg,#0d2040 0%,#1a3a6b 100%);padding:50px 32px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;position:relative;overflow:hidden;}
+  .info-side::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,rgba(201,168,76,.12) 0%,transparent 65%);}
+  .info-icon{font-size:68px;margin-bottom:22px;position:relative;z-index:2;animation:float 4s ease-in-out infinite;}
+  .info-side h3{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--gold2);position:relative;z-index:2;margin-bottom:12px;}
+  .info-side p{font-size:.83rem;color:rgba(240,244,255,.6);position:relative;z-index:2;line-height:1.7;margin-bottom:28px;}
+  .feedback-stats{position:relative;z-index:2;width:100%;}
+  .fstat{background:rgba(255,255,255,.05);border:1px solid rgba(201,168,76,.15);border-radius:12px;padding:14px;margin-bottom:12px;}
+  .fstat-val{font-family:'Playfair Display',serif;font-size:1.6rem;color:var(--gold2);}
+  .fstat-lbl{font-size:.74rem;color:rgba(240,244,255,.45);text-transform:uppercase;letter-spacing:.08em;margin-top:4px;}
+
+  footer{position:relative;z-index:10;text-align:center;padding:16px;font-size:.75rem;color:rgba(240,244,255,.3);border-top:1px solid rgba(201,168,76,.08);}
+  footer a{color:var(--gold2);text-decoration:none;margin:0 8px;}
+  @media(max-width:780px){.container{grid-template-columns:1fr;}.info-side{display:none;}.form-area{padding:32px 22px;}}
+</style>
+</head>
+<body>
+<div class="bg-layer"></div><div class="bg-pattern"></div>
+<div class="orb orb1"></div><div class="orb orb2"></div>
+
+<header>
+  <div class="logo-wrap">🗳️</div>
+  <div>
+    <div class="app-name">Online Voting System</div>
+    <div class="app-sub">Election Commission of India</div>
+  </div>
+  <div class="header-nav">
+    <a class="nav-link" href="votingvote.html">🏠 Home</a>
+    <a class="nav-link" href="infovote.html">ℹ️ Info</a>
+  </div>
+</header>
+
+<main>
+  <div class="container">
+    <div class="form-area">
+      <h2>Share Your Feedback</h2>
+      <p class="sub">Help us improve the voting experience. Your opinion matters to us.</p>
+      <div class="success-banner" id="successBanner">🎉 Thank you for your feedback! It has been saved successfully.</div>
+
+      <div class="field">
+        <label>Your Name</label>
+        <input type="text" id="fbName" placeholder="Enter your full name">
+        <div class="err-msg" id="nameErr">Name is required.</div>
+      </div>
+      <div class="field">
+        <label>Email Address</label>
+        <input type="email" id="fbEmail" placeholder="example@email.com">
+        <div class="err-msg" id="emailErr">Valid email is required.</div>
+      </div>
+      <div class="field">
+        <label>Your Rating</label>
+        <div class="stars" id="starsRow">
+          <span class="star" data-val="1" onclick="setRating(1)">⭐</span>
+          <span class="star" data-val="2" onclick="setRating(2)">⭐</span>
+          <span class="star" data-val="3" onclick="setRating(3)">⭐</span>
+          <span class="star" data-val="4" onclick="setRating(4)">⭐</span>
+          <span class="star" data-val="5" onclick="setRating(5)">⭐</span>
+        </div>
+        <div class="star-label" id="starLabel">Click to rate your experience</div>
+        <div class="err-msg" id="ratingErr">Please select a rating.</div>
+      </div>
+      <div class="field">
+        <label>Your Feedback</label>
+        <textarea id="fbText" rows="5" placeholder="Share your thoughts, suggestions, or concerns about the voting process..."></textarea>
+        <div class="err-msg" id="textErr">Please write your feedback.</div>
+      </div>
+      <button class="btn btn-primary" onclick="submitFeedback()">Submit Feedback 🚀</button>
+      <button class="btn btn-secondary" onclick="location.href='votingvote.html'">← Back to Home</button>
+    </div>
+
+    <div class="info-side">
+      <div class="info-icon">💬</div>
+      <h3>Your Voice Matters</h3>
+      <p>We continuously improve the voting platform based on your feedback. Share your experience!</p>
+      <div class="feedback-stats">
+        <div class="fstat">
+          <div class="fstat-val" id="totalFb">0</div>
+          <div class="fstat-lbl">Total Feedbacks</div>
+        </div>
+        <div class="fstat">
+          <div class="fstat-val" id="avgRating">—</div>
+          <div class="fstat-lbl">Average Rating</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <span>© 2025 Online Voting System.</span>
+  <a href="#">Privacy Policy</a><a href="#">Terms &amp; Conditions</a>
+</footer>
+
+<script>
+let selectedRating = 0;
+const labels = ['','Poor 😞','Fair 😐','Good 🙂','Very Good 😊','Excellent 🤩'];
+
+function setRating(val) {
+  selectedRating = val;
+  document.getElementById('starLabel').textContent = labels[val];
+  document.querySelectorAll('.star').forEach(s => {
+    s.classList.toggle('active', parseInt(s.dataset.val) <= val);
+  });
+  document.getElementById('ratingErr').classList.remove('show');
+}
+
+function isValidEmail(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
+
+function submitFeedback() {
+  const name  = document.getElementById('fbName').value.trim();
+  const email = document.getElementById('fbEmail').value.trim();
+  const text  = document.getElementById('fbText').value.trim();
+  let valid = true;
+
+  const checks = [
+    ['fbName',  'nameErr',   !name,                   'Name is required.'],
+    ['fbEmail', 'emailErr',  !isValidEmail(email),    'Valid email is required.'],
+    [null,      'ratingErr', !selectedRating,         'Please select a rating.'],
+    ['fbText',  'textErr',   !text,                   'Please write your feedback.'],
+  ];
+  checks.forEach(([fid, eid, cond, msg]) => {
+    const errEl = document.getElementById(eid);
+    errEl.textContent = msg;
+    cond ? errEl.classList.add('show') : errEl.classList.remove('show');
+    if (fid) { const el = document.getElementById(fid); cond ? el.classList.add('error') : el.classList.remove('error'); }
+    if (cond) valid = false;
+  });
+  if (!valid) return;
+
+  const feedbacks = JSON.parse(localStorage.getItem('feedbacks') || '[]');
+  feedbacks.push({ name, email, rating: selectedRating, text, date: new Date().toISOString() });
+  localStorage.setItem('feedbacks', JSON.stringify(feedbacks));
+
+  document.getElementById('successBanner').classList.add('show');
+  document.getElementById('fbName').value = '';
+  document.getElementById('fbEmail').value = '';
+  document.getElementById('fbText').value = '';
+  selectedRating = 0;
+  document.querySelectorAll('.star').forEach(s => s.classList.remove('active'));
+  document.getElementById('starLabel').textContent = 'Click to rate your experience';
+  updateStats();
+  setTimeout(() => document.getElementById('successBanner').classList.remove('show'), 4000);
+}
+
+function updateStats() {
+  const feedbacks = JSON.parse(localStorage.getItem('feedbacks') || '[]');
+  document.getElementById('totalFb').textContent = feedbacks.length;
+  if (feedbacks.length) {
+    const avg = feedbacks.reduce((s, f) => s + f.rating, 0) / feedbacks.length;
+    document.getElementById('avgRating').textContent = avg.toFixed(1) + ' ⭐';
+  }
+}
+updateStats();
+</script>
+</body>
+</html>
